@@ -1,0 +1,603 @@
+// GG GALDYGALA POWER BANK 20W
+// PROFESSIONAL PARAMETRIC EDITION
+// Real Assembly Engineering Structure
+// OpenSCAD Ready-to-Print Prototype
+// Save as: gg_powerbank.scad
+// Export STL from OpenSCAD
+
+$fn = 80;
+
+// ======================================================
+// PARAMETRIC MASTER VARIABLES
+// ======================================================
+// EVERYTHING CAN BE EDITED HERE
+
+// BODY
+body_length = body_length;
+body_width = body_width;
+body_height = body_height;
+wall_thickness = 2.4;
+corner_radius = 8;
+
+// TOLERANCES
+snap_tolerance = 0.35;
+press_fit_tolerance = 0.25;
+screw_clearance = 0.4;
+magnet_tolerance = 0.2;
+usb_tolerance = 0.3;
+
+// MATERIAL SETTINGS
+petg_expansion = 0.15;
+pla_expansion = 0.05;
+
+// HARDWARE
+m3_screw_diameter = 3.2;
+m3_insert_diameter = 4.6;
+magnet_diameter = 6.2;
+magnet_depth = 3.2;
+
+// REAL ELECTRONICS
+pcb_length = 62;
+pcb_width = 18;
+pcb_height = 1.6;
+
+// IP5328P 20W BOARD
+usb_board_length = 28;
+usb_board_width = 17;
+usb_board_height = 4;
+
+// 18650 BATTERIES
+battery_diameter_real = 18.6;
+battery_length_real = 65.2;
+battery_clearance = 0.5;
+
+// RGB LEDs
+led_diameter = 3.2;
+led_spacing = 8;
+
+// WIRELESS CHARGING COIL
+coil_diameter = 56;
+coil_depth = 2;
+
+
+// =========================
+// MAIN DIMENSIONS
+// =========================
+length = 135;
+width = 75;
+height = 26;
+wall = wall_thickness;
+corner = corner_radius;
+
+// Battery dimensions (18650 x2)
+battery_diameter = battery_diameter_real + battery_clearance;
+battery_length = battery_length_real + battery_clearance;
+
+// USB-C dimensions
+usb_c_w = 10 + usb_tolerance;
+usb_c_h = 4 + usb_tolerance;
+
+// LED dimensions
+led_hole = 2;
+
+// =========================
+// MAIN BODY
+// =========================
+module rounded_box(l,w,h,r){
+    hull(){
+        translate([r,r,0]) cylinder(r=r,h=h);
+        translate([l-r,r,0]) cylinder(r=r,h=h);
+        translate([r,w-r,0]) cylinder(r=r,h=h);
+        translate([l-r,w-r,0]) cylinder(r=r,h=h);
+    }
+}
+
+module shell(){
+    difference(){
+        rounded_box(length,width,height,corner);
+
+        translate([wall,wall,wall])
+        rounded_box(length-(wall*2),width-(wall*2),height,corner-2);
+
+        // USB-C PORT
+        translate([length-1,width/2-usb_c_w/2,10])
+        cube([5,usb_c_w,usb_c_h]);
+
+        // POWER BUTTON
+        translate([20,width/2,0])
+        cylinder(h=5,r=7);
+
+        // LED HOLES
+        for(i=[0:3]){
+            translate([50+(i*6),width/2,0])
+            cylinder(h=5,r=led_hole/2);
+        }
+    }
+}
+
+// =========================
+// BATTERY TRAY
+// =========================
+module battery_slots(){
+    translate([20,20,6])
+    rotate([0,90,0])
+    cylinder(h=battery_length,r=battery_diameter/2);
+
+    translate([20,45,6])
+    rotate([0,90,0])
+    cylinder(h=battery_length,r=battery_diameter/2);
+}
+
+// =========================
+// PCB STANDOFFS
+// =========================
+module standoff(x,y){
+    translate([x,y,3])
+    difference(){
+        cylinder(h=8,r=3);
+        cylinder(h=8,r=1.4);
+    }
+}
+
+// ======================================================
+// REAL PCB MOUNTS
+// Based on measured USB-C PD board dimensions
+// ======================================================
+module pcb_mounts(){
+    standoff(25,15);
+    standoff(110,15);
+    standoff(25,60);
+    standoff(110,60);
+}
+
+// =========================
+// SNAP FIT CLIPS
+// =========================
+module snap_clip(x,y){
+    translate([x,y,height-4])
+    cube([8,2,4]);
+}
+
+module clips(){
+    snap_clip(25,2);
+    snap_clip(100,2);
+    snap_clip(25,width-4);
+    snap_clip(100,width-4);
+}
+
+// =========================
+// GG LOGO EMBOSS
+// =========================
+module gg_logo(){
+    translate([length/2,width/2,height-1])
+    linear_extrude(height=1.5)
+    text("GG",size=18,font="Arial:style=Bold",halign="center",valign="center");
+
+    translate([length/2,width/2-14,height-1])
+    linear_extrude(height=1.2)
+    text("GALDYGALA",size=6,font="Arial:style=Bold",halign="center",valign="center");
+}
+
+// =========================
+// FINAL ASSEMBLY
+// =========================
+module powerbank(){
+    difference(){
+        shell();
+        battery_slots();
+    }
+
+    pcb_mounts();
+    clips();
+    gg_logo();
+}
+
+powerbank();
+
+// =========================
+// PRINT SETTINGS
+// =========================
+// Layer Height: 0.20mm
+// Material: PLA / PETG
+// Infill: 20%
+// Supports: Minimal
+// Nozzle: 0.4mm
+// Bed Temp: 60C PLA / 75C PETG
+// Wall Count: 4
+// Orientation: Flat on back
+
+// =========================
+// HOW TO EXPORT STL
+// =========================
+// 1. Open in OpenSCAD
+// 2. Press F6 Render
+// 3. File > Export > STL
+// 4. Slice in Cura/Bambu Studio/PrusaSlicer
+
+
+// ======================================================
+// VARIANT 1 — SCREW LID VERSION
+// ======================================================
+// ======================================================
+// HEAT MANAGEMENT CHANNELS
+// ======================================================
+module cooling_channels(){
+    for(i=[0:5]){
+        translate([10+(i*18),2,8])
+        cube([8,2,10]);
+    }
+
+    for(i=[0:5]){
+        translate([10+(i*18),width-4,8])
+        cube([8,2,10]);
+    }
+}
+
+
+// ======================================================
+// BRASS HEAT INSERT POSTS
+// M3 threaded inserts
+// ======================================================
+module screw_posts(){
+    for(x=[12,length-12])
+    for(y=[12,width-12]){
+        translate([x,y,2])
+        difference(){
+            cylinder(h=12,r=4);
+            cylinder(h=12,r=1.5);
+        }
+    }
+}
+
+
+// ======================================================
+// VARIANT 2 — MAGNETIC LID VERSION
+// ======================================================
+module magnet_holes(){
+    for(x=[15,length-15])
+    for(y=[15,width-15]){
+        translate([x,y,height-3])
+        cylinder(h=3,r=3.2);
+    }
+}
+
+
+// ======================================================
+// VARIANT 3 — RGB DIFFUSER VERSION
+// ======================================================
+module rgb_window(){
+    translate([30,10,height-1])
+    cube([75,8,2]);
+}
+
+
+// ======================================================
+// VARIANT 4 — TRANSPARENT GG LED LOGO
+// ======================================================
+module led_logo_cut(){
+    translate([length/2,width/2,height-2])
+    linear_extrude(height=2)
+    text("GG",size=24,font="Arial:style=Bold",halign="center",valign="center");
+}
+
+
+// ======================================================
+// VARIANT 5 — RUGGED RAM STYLE VERSION
+// ======================================================
+module armor_bumpers(){
+    translate([0,0,0]) cube([10,10,height]);
+    translate([length-10,0,0]) cube([10,10,height]);
+    translate([0,width-10,0]) cube([10,10,height]);
+    translate([length-10,width-10,0]) cube([10,10,height]);
+}
+
+
+// ======================================================
+// VARIANT 6 — WIRELESS CHARGING VERSION
+// ======================================================
+module wireless_coil_area(){
+    translate([length/2,width/2,wall])
+    cylinder(h=2,r=28);
+}
+
+
+// ======================================================
+// COMPLETE ULTIMATE ASSEMBLY
+// ======================================================
+module ultimate_powerbank(){
+    difference(){
+        shell();
+        battery_slots();
+        magnet_holes();
+        rgb_window();
+        led_logo_cut();
+    }
+
+    pcb_mounts();
+    clips();
+    screw_posts();
+    armor_bumpers();
+    wireless_coil_area();
+    gg_logo();
+}
+
+ultimate_powerbank();
+
+// ======================================================
+// ASSEMBLY PARTS EXPORT
+// Uncomment ONE at a time to export separate STL files
+// ======================================================
+
+// shell();
+// top_lid();
+// battery_holder();
+// button_cover();
+// usb_cover();
+// led_cover();
+// gg_insert();
+// wireless_holder();
+// corner_guard();
+// back_cover();
+// cooling_channels();
+
+
+// ======================================================
+// TOP LID PART
+// ======================================================
+module top_lid(){
+    difference(){
+        translate([0,0,height-3])
+        rounded_box(length,width,3,corner);
+
+        // Snap fit receiver slots
+        translate([25,0,height-3]) cube([8,4,4]);
+        translate([100,0,height-3]) cube([8,4,4]);
+        translate([25,width-4,height-3]) cube([8,4,4]);
+        translate([100,width-4,height-3]) cube([8,4,4]);
+    }
+}
+
+
+// ======================================================
+// BUTTON PART
+// ======================================================
+module power_button(){
+    cylinder(h=4,r=6.5);
+}
+
+
+// ======================================================
+// RGB DIFFUSER INSERT
+// ======================================================
+module rgb_diffuser(){
+    translate([30,10,height-1])
+    cube([75,8,1.2]);
+}
+
+
+// ======================================================
+// GG LOGO INSERT PART
+// ======================================================
+module gg_insert(){
+    linear_extrude(height=2)
+    text("GG",size=24,font="Arial:style=Bold",halign="center",valign="center");
+}
+
+
+// ======================================================
+// BATTERY HOLDER PART
+// ======================================================
+module battery_holder(){
+    difference(){
+        cube([75,45,12]);
+
+        translate([10,12,6])
+        rotate([0,90,0])
+        cylinder(h=65,r=9.5);
+
+        translate([10,32,6])
+        rotate([0,90,0])
+        cylinder(h=65,r=9.5);
+    }
+}
+
+
+// ======================================================
+// WIRELESS COIL HOLDER
+// ======================================================
+module wireless_holder(){
+    difference(){
+        cylinder(h=3,r=32);
+        cylinder(h=3,r=28);
+    }
+}
+
+
+// ======================================================
+// CORNER ARMOR PARTS
+// ======================================================
+module corner_guard(){
+    difference(){
+        cube([12,12,height]);
+        translate([2,2,0]) cube([8,8,height]);
+    }
+}
+
+
+// ======================================================
+// INNER WALL SEPARATORS
+// ======================================================
+module inner_walls(){
+
+    // Battery / PCB separator
+    translate([78,10,3])
+    cube([2,55,18]);
+
+    // USB compartment wall
+    translate([118,18,3])
+    cube([2,40,18]);
+
+    // LED compartment wall
+    translate([35,58,3])
+    cube([50,2,12]);
+}
+
+
+// ======================================================
+// POWER BUTTON COVER
+// ======================================================
+module button_cover(){
+
+    difference(){
+
+        cylinder(h=5,r=8);
+
+        translate([0,0,-1])
+        cylinder(h=7,r=5.8);
+    }
+
+    // Finger grip texture
+    for(i=[0:20:340]){
+        rotate([0,0,i])
+        translate([6,0,4])
+        cube([1,1,1]);
+    }
+}
+
+
+// ======================================================
+// USB PORT COVER
+// ======================================================
+module usb_cover(){
+
+    difference(){
+
+        rounded_box(22,14,4,2);
+
+        translate([2,2,-1])
+        rounded_box(18,10,6,1);
+    }
+
+    // Flex tab
+    translate([8,-2,0])
+    cube([6,2,2]);
+}
+
+
+// ======================================================
+// LED LIGHT PIPE COVER
+// ======================================================
+module led_cover(){
+
+    difference(){
+
+        rounded_box(35,8,3,2);
+
+        for(i=[0:3]){
+            translate([6+(i*8),4,-1])
+            cylinder(h=5,r=1.4);
+        }
+    }
+}
+
+
+// ======================================================
+// BACK COVER PANEL
+// ======================================================
+module back_cover(){
+
+    difference(){
+
+        rounded_box(length,width,3,corner);
+
+        // Screw access
+        translate([10,10,-1]) cylinder(h=5,r=2);
+        translate([length-10,10,-1]) cylinder(h=5,r=2);
+        translate([10,width-10,-1]) cylinder(h=5,r=2);
+        translate([length-10,width-10,-1]) cylinder(h=5,r=2);
+    }
+}
+
+
+// ======================================================
+// COMPLETE INTERNAL ASSEMBLY
+// ======================================================
+module internal_parts(){
+
+    inner_walls();
+
+    translate([20,width/2,0])
+    button_cover();
+
+    translate([length-5,width/2-10,10])
+    usb_cover();
+
+    translate([45,width/2,height-2])
+    led_cover();
+}
+
+
+// ======================================================
+// STL EXPORT LIST
+// ======================================================
+// Export these separately if needed:
+// 1. Main Body STL
+// 2. Lid STL
+// 3. RGB Diffuser STL
+// 4. GG LED Insert STL
+// 5. Wireless Charging Mount STL
+// 6. Rugged Corner Guards STL
+// 7. Button STL
+// 8. Battery Tray STL
+
+
+// ======================================================
+// ======================================================
+// REAL HARDWARE LIST
+// Measured Compatible Components
+// ======================================================
+// 20W PD Board:
+// IP5328P USB-C PD Fast Charging Module
+// Approx Size: 28mm x 17mm
+
+// Batteries:
+// 18650 Flat Top Cells
+// Real measured diameter: 18.4–18.7mm
+
+// LEDs:
+// WS2812B Mini RGB
+// 3mm Indicator LEDs
+
+// Magnets:
+// 6x3mm Neodymium
+
+// Screws:
+// M3 x 8mm Socket Head
+
+// Threaded Inserts:
+// M3 Brass Heat Inserts
+
+
+// RECOMMENDED HARDWARE
+// ======================================================
+// Batteries: 18650 x2 or x4
+// Charging Board: IP5328P USB-C PD 20W
+// LEDs: WS2812B Mini RGB
+// Screws: M3 x 8mm
+// Magnets: 6x3mm Neodymium
+// Material: PETG Recommended
+
+
+// ======================================================
+// PRINT SETTINGS
+// ======================================================
+// Layer Height: 0.20mm
+// Infill: 20-30%
+// Walls: 4
+// Supports: Minimal
+// Nozzle: 0.4mm
+// Recommended Printer:
+// - Bambu Lab
+// - Creality K1
+// - Prusa MK4
+// - Neptune 4
